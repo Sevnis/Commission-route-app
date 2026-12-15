@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Vendor Commission Quote API (mocked)
+  version: 1.0.0
+  description: >
+    The request fields, response fields and api-key header were agreed with the
+    vendor. The path, status codes and error bodies are assumptions used by our
+    mock until the vendor publishes them.
+servers:
+  - url: http://localhost:8089
+security:
+  - ApiKey: []
+paths:
+  /api/v1/commission-quotes:
+    post:
+      operationId: createCommissionQuote
+      parameters:
+        - name: X-Correlation-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorQuoteRequest'
+      responses:
+        '200':
+          description: Quote. Rate and commission are zero below 200.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorQuoteResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+        '504':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: api-key
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/VendorProblem'
+  schemas:
+    VendorQuoteRequest:
+      type: object
+      required: [loanAmount, loanTermInMonths, riskBand]
+      properties:
+        loanAmount:
+          type: integer
+          minimum: 0
+          description: AUD in integer cents.
+        loanTermInMonths:
+          type: integer
+          minimum: 1
+        riskBand:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+    VendorQuoteResponse:
+      type: object
+      required: [quoteId, commissionRate, totalCommission]
+      properties:
+        quoteId:
+          type: string
+          minLength: 1
+        commissionRate:
+          type: number
+          minimum: 0
+          maximum: 1
+        totalCommission:
+          type: integer
+          minimum: 0
+          description: AUD in integer cents.
+    VendorProblem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+          enum:
+            - INVALID_REQUEST
+            - INVALID_API_KEY
+            - AMOUNT_ABOVE_MAXIMUM
+            - SIMULATED_FAILURE

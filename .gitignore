@@ -1,0 +1,10 @@
+.DS_Store
+.gradle/
+build/
+node_modules/
+dist/
+target/
+*.log
+.env
+*.tsbuildinfo
+coverage/

@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: commission-quote-backend
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      accept-case-insensitive-enums: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
+server:
+  port: 8080
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState
+vendor:
+  base-url: ${VENDOR_BASE_URL}
+  api-key: ${VENDOR_API_KEY}
+  connect-timeout: ${VENDOR_CONNECTTIMEOUT:1s}
+  read-timeout: ${VENDOR_READTIMEOUT:3s}
+  retry:
+    max-attempts: ${VENDOR_RETRY_MAXATTEMPTS:3}
+    initial-backoff: ${VENDOR_RETRY_INITIALBACKOFF:200ms}
+    multiplier: ${VENDOR_RETRY_MULTIPLIER:2.0}
+    randomization-factor: ${VENDOR_RETRY_JITTER:0.5}
+  circuit-breaker:
+    window-size: ${VENDOR_CIRCUITBREAKER_WINDOWSIZE:20}
+    minimum-calls: ${VENDOR_CIRCUITBREAKER_MINIMUMCALLS:20}
+    failure-rate-threshold: ${VENDOR_CIRCUITBREAKER_FAILURERATETHRESHOLD:50}
+    open-duration: ${VENDOR_CIRCUITBREAKER_OPENDURATION:30s}
+    half-open-calls: ${VENDOR_CIRCUITBREAKER_HALFOPENCALLS:3}

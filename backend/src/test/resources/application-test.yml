@@ -1,0 +1,16 @@
+vendor:
+  base-url: http://localhost:18081
+  api-key: test-key
+  connect-timeout: 1s
+  read-timeout: 1s
+  retry:
+    max-attempts: 3
+    initial-backoff: 10ms
+    multiplier: 1.0
+    randomization-factor: 0.0
+  circuit-breaker:
+    window-size: 1000
+    minimum-calls: 1000
+    failure-rate-threshold: 50
+    open-duration: 30s
+    half-open-calls: 3

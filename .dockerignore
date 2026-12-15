@@ -1,0 +1,11 @@
+.git
+.github
+**/build
+**/node_modules
+frontend/dist
+frontend/coverage
+backend/target
+vendor-mock/target
+spec
+*.md
+spec-gradle.patch

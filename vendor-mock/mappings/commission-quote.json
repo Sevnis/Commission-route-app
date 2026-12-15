@@ -1,0 +1,5 @@
+{
+  "priority": 5,
+  "request": { "method": "POST", "urlPath": "/api/v1/commission-quotes" },
+  "response": { "status": 200, "transformers": ["commission-quote"] }
+}

@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: Commission Quote API
+  version: 1.0.0
+  description: Backend API used by the Commission Quote web application.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/quotes:
+    post:
+      operationId: createQuote
+      summary: Generate a commission quote
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+      responses:
+        '200':
+          description: The request was answered, including limit outcomes
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+        '502':
+          $ref: '#/components/responses/Problem'
+        '503':
+          description: Circuit breaker open
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Retry-After:
+              schema:
+                type: integer
+                example: 30
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '504':
+          $ref: '#/components/responses/Problem'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+      description: Kept if it matches ^[A-Za-z0-9-]{8,64}$, otherwise replaced.
+  headers:
+    CorrelationId:
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{8,64}$'
+  responses:
+    Problem:
+      description: Error
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    RiskBand:
+      type: string
+      enum: [LOW, MEDIUM, HIGH]
+    QuoteRequest:
+      type: object
+      additionalProperties: false
+      required: [loanAmount, loanTermInMonths, riskBand]
+      properties:
+        loanAmount:
+          type: integer
+          minimum: 0
+          maximum: 99999999999999
+          description: AUD in integer cents (e.g. 25000000 means $250,000.00); fractional cents are rejected.
+        loanTermInMonths:
+          type: integer
+          minimum: 12
+          maximum: 480
+        riskBand:
+          $ref: '#/components/schemas/RiskBand'
+        applicationId:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: '^[A-Za-z0-9._-]+$'
+    QuoteResponse:
+      type: object
+      required:
+        - recordId
+        - createdAt
+        - outcome
+        - message
+        - applicationId
+        - loanAmount
+        - loanTermInMonths
+        - riskBand
+        - currency
+        - quoteId
+        - commissionRate
+        - totalCommission
+      properties:
+        recordId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        outcome:
+          type: string
+          enum: [QUOTED, NO_COMMISSION, REFERRED_TO_SUPPORT]
+        message:
+          type: string
+          nullable: true
+        applicationId:
+          type: string
+          nullable: true
+        loanAmount:
+          type: integer
+          description: AUD in integer cents.
+        loanTermInMonths:
+          type: integer
+        riskBand:
+          $ref: '#/components/schemas/RiskBand'
+        currency:
+          type: string
+          enum: [AUD]
+        quoteId:
+          type: string
+          nullable: true
+        commissionRate:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 1
+        totalCommission:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: AUD in integer cents.
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          enum:
+            - VALIDATION_FAILED
+            - MALFORMED_REQUEST
+            - NOT_FOUND
+            - METHOD_NOT_ALLOWED
+            - UNSUPPORTED_MEDIA_TYPE
+            - INTERNAL_ERROR
+            - VENDOR_ERROR
+            - VENDOR_AUTH_FAILED
+            - VENDOR_REJECTED_REQUEST
+            - VENDOR_UNAVAILABLE
+            - VENDOR_TIMEOUT
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
