@@ -3,6 +3,14 @@
 React frontend + Spring Boot backend + WireMock vendor mock (Compose).
 Money on every API is integer cents: $250,000.00 is `25000000`.
 
+## AI Usage
+Development is done following Spec Driven Development practice
+1. The take home tasks is used as instruction prompt to Sonnet 5.5 - Extra effort to run a /grill-me session to produce a detailed specification of the application
+2. The final set of specification documents are imported into Hermes agent
+3. Using Hermes TUI with meta/muse-ember-1.1:free and nvidia/nemotron-3.5-super-vl:free, further /grill-me session produces Task files
+4. Each tasks are run on fresh session and starts with /grill-me session to iron out ambiquity and ends with human code review (mostly backend parts, I am weak with frontend)
+5. Final product undergoes human manual testing and code review
+
 ## Prerequisites
 
 - Docker with Compose (to run the stack and the contract tests), or
